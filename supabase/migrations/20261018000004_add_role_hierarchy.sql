@@ -25,7 +25,7 @@ end;
 
 -- ON CONFLICT must match the index definition exactly (lower(user_email)), not the raw column.
 insert into public.users (first_name, last_name, user_email, user_password)
-values ('super', 'admin', 'michaelalex03@outlook.com', '$2b$12$xQNej4k4ug67rI5t0ysdH.v1SXhYkNUwUlzlCutmJduHTuTTdDTUq')
+values ('super', 'admin', 'michaelalex03@outlook.com', '$2b$12$wt2zYZnwvXOJ.4Ec0ZS4UOibfNCSBao3Ff96.s1Mcs.mDLR8bGa8K')
 on conflict (lower(user_email)) do nothing;
 
 -- Cross join filtered to one user + one role, giving the superadmin user their role.

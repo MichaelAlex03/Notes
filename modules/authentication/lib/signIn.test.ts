@@ -1,7 +1,10 @@
+
+
 import { describe, it, expect } from 'vitest'
 import { createJWT, createRefreshToken, verifyAccessToken, verifyRefreshToken } from './signIn'
+import { JWT } from '../types/sign-in-schema'
 
-const payload = { id: 'user-123' }
+const payload: JWT = { sub: 'user-123', role: "authenticated" }
 
 describe('createJWT', () => {
     it('returns a string', async () => {
@@ -32,25 +35,30 @@ describe('verifyAccessToken', () => {
         const token = await createJWT(payload)
         const result = await verifyAccessToken(token)
         expect(result).not.toBeNull()
-        expect(result?.id).toBe('user-123')
+        expect(result.payload?.sub).toBe('user-123')
+        expect(result.payload?.role).toBe('authenticated')
+        expect(result.expired).toBe(false)
     })
 
     it('returns null for a garbage token string', async () => {
         const result = await verifyAccessToken('not.a.jwt')
-        expect(result).toBeNull()
+        expect(result.expired).toBe(false)
+        expect(result.payload).toBeNull()
     })
 
     it('returns null for a tampered token', async () => {
         const token = await createJWT(payload)
         const tampered = token.slice(0, -5) + 'ZZZZZ'
         const result = await verifyAccessToken(tampered)
-        expect(result).toBeNull()
+        expect(result.payload).toBeNull()
+        expect(result.expired).toBe(false)
     })
 
     it('returns null for a refresh token (signed with different secret)', async () => {
         const refreshToken = await createRefreshToken(payload)
         const result = await verifyAccessToken(refreshToken)
-        expect(result).toBeNull()
+        expect(result.payload).toBeNull()
+        expect(result.expired).toBe(false)
     })
 })
 
@@ -70,7 +78,6 @@ describe('verifyRefreshToken', () => {
     it('returns the payload for a valid refresh token', async () => {
         const token = await createRefreshToken(payload)
         const result = await verifyRefreshToken(token)
-        expect(result).not.toBeNull()
-        expect(result?.id).toBe('user-123')
+        expect(result?.sub).toBe('user-123')
     })
 })

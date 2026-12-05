@@ -16,6 +16,8 @@ CREATE TABLE users (
 );
 
 CREATE UNIQUE INDEX user_email_lower_key ON users (lower(user_email));
+CREATE INDEX idx_pagination ON users (first_name, last_name, id);
+
 
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 

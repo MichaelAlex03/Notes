@@ -362,6 +362,7 @@ export type Database = {
         Returns: boolean
       }
       is_feature_enabled: { Args: { p_flag_name: string }; Returns: boolean }
+      update_user_roles: { Args: { new_user_roles: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
