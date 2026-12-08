@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from "react";
-import { addFeatureFlag, enableGlobalAccess, enableUserAccess } from "../server/feature-flag-server-actions";
+import { enableGlobalAccess, enableUserAccess } from "../server/feature-flag-server-actions";
 import { withTimeout } from "../../shared/lib/lib";
 import { useRouter } from "next/navigation";
 
@@ -56,7 +56,6 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
   const [flagSearch, setFlagSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [newFlagName, setNewFlagName] = useState('')
-  const [isAdding, setIsAdding] = useState(false);
   const [isSelecting, setIsSelecting] = useState<boolean>(false)
   const [isLoadingUsers, setIsLoadingUsers] = useState<boolean>(false)
   const [isGlobalToggling, setIsGlobalToggling] = useState<boolean>(false)
@@ -102,7 +101,6 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
     setCurrentFlag(currentFlagId ?? '')
     setStudentLookup(searchQuery ?? '')
     setIsSelecting(false)
-    setIsAdding(false)
     setIsLoadingUsers(false)
 
   }, [featureFlags, users, page, currentFlagId, searchQuery])
@@ -198,33 +196,6 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
   }
 
  
-  const handleAddFlag = async () => {
-    try {
-      const exists = featFlags.some((f) => f.name.toLowerCase().trim() === newFlagName.toLowerCase().trim())
-      if (exists) {
-        setError('Flag already exists')
-        return
-      }
-
-      setIsAdding(true)
-      const result = await withTimeout(addFeatureFlag(newFlagName))
-
-      if (!result.success) {
-        setError('Unable to add feature flag')
-        setIsAdding(false)
-        return;
-      }
-
-      setModalOpen(false)
-      setNewFlagName('')
-      setIsAdding(false)
-
-      updateFilter(1, result.flagId, '')
-    } catch {
-      setError('Unable to add feature flag')
-      setIsAdding(false)
-    }
-  }
 
   return (
     <div style={{ flex: 1, background: '#FDFAF6', display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
@@ -306,7 +277,7 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
         ) : (
           <>
             {/* Global access card */}
-            {isSelecting || isAdding ? <GlobalCardSkeleton /> : (
+            {isSelecting ? <GlobalCardSkeleton /> : (
               <div style={{ background: '#fff', border: `2px solid ${isGlobalOn ? 'rgba(45,106,79,0.35)' : '#E8DDD0'}`, borderRadius: 12, overflow: 'hidden', flexShrink: 0, transition: 'border-color 0.2s' }}>
                 <div style={{ padding: '20px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -348,13 +319,13 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
                     value={studentLookup}
                     onChange={e => setStudentLookup(e.target.value)}
                     placeholder="⌕  Search users…"
-                    disabled={isGlobalOn || isSelecting || isAdding}
+                    disabled={isGlobalOn || isSelecting}
                     style={{ background: '#F2E8D6', border: '1px solid #E8DDD0', borderRadius: 7, padding: '6px 10px', fontFamily: 'inherit', fontSize: 12, color: '#6B5744', outline: 'none', width: 180, opacity: isGlobalOn ? 0.45 : 1, cursor: isGlobalOn ? 'not-allowed' : 'text', transition: 'opacity 0.2s' }}
                   />
                 </div>
 
                 <div style={{ flex: 1, overflowY: 'auto' }}>
-                  {isSelecting || isAdding || isLoadingUsers ? (
+                  {isSelecting || isLoadingUsers ? (
                     <UserListSkeleton />
                   ) : (
                     featUsers.map((user, i) => {
@@ -398,56 +369,7 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
 
       </div>
 
-      {/* Add Feature Flag Modal */}
-      {modalOpen && (
-        <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(28,21,16,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 }}
-        >
-          <div
-            style={{ background: '#fff', borderRadius: 14, padding: 28, width: 400, boxShadow: '0 16px 48px rgba(45,35,24,0.18)', display: 'flex', flexDirection: 'column', gap: 20 }}
-          >
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#1C1510', marginBottom: 4 }}>New Feature Flag</div>
-              <div style={{ fontSize: 12.5, color: '#A89070' }}>Enter a unique name for this flag.</div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 11.5, fontWeight: 600, color: '#6B5744', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Flag name</label>
-              <input
-                autoFocus
-                value={newFlagName}
-                onChange={e => setNewFlagName(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && newFlagName.trim()) handleAddFlag() }}
-                placeholder="e.g. new_dashboard"
-                style={{ background: '#F2E8D6', border: '1.5px solid #E8DDD0', borderRadius: 8, padding: '9px 12px', fontFamily: "'SF Mono', 'Fira Code', monospace", fontSize: 13, color: '#1C1510', outline: 'none', transition: 'border-color 0.15s' }}
-                onFocus={e => (e.target.style.borderColor = '#8B5E3C')}
-                onBlur={e => (e.target.style.borderColor = '#E8DDD0')}
-              />
-              {(error === 'Flag already exists' || error === 'Unable to add feature flag') && (
-                <span style={{ fontSize: 12, color: '#C0392B' }}>
-                  {error === 'Flag already exists' ? 'A flag with this name already exists.' : 'Unable to add flag. Please try again.'}
-                </span>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button
-                onClick={() => { setModalOpen(false); setNewFlagName(''); setError('' as Errors) }}
-                style={{ padding: '8px 16px', background: 'transparent', border: '1.5px solid #E8DDD0', borderRadius: 8, fontSize: 12.5, fontWeight: 600, color: '#6B5744', cursor: 'pointer', fontFamily: 'inherit' }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleAddFlag}
-                disabled={!newFlagName.trim() || isAdding}
-                style={{ padding: '8px 16px', background: !newFlagName.trim() || isAdding ? 'rgba(139,94,60,0.4)' : '#8B5E3C', border: 'none', borderRadius: 8, fontSize: 12.5, fontWeight: 600, color: '#fff', cursor: !newFlagName.trim() || isAdding ? 'not-allowed' : 'pointer', fontFamily: 'inherit', transition: 'background 0.15s' }}
-              >
-                {isAdding ? 'Adding…' : 'Add Flag'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+    
     </div>
   )
 }
