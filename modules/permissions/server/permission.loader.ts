@@ -5,41 +5,6 @@ import { supabaseClient } from "@/supabase/client"
 import { LoadRolesResults, UserRolesResults } from "../types/types"
 import { supabaseAdmin } from "@/supabase/adminClient"
 
-export const loadPermissionsByRole = async (): Promise<Map<string, string[]>> => {
-
-    const client = supabaseClient(await extractJwt())
-    const { data: roleData, error: rolesErrors } = await client
-        .from('roles')
-        .select('name, id')
-
-    if (!roleData || rolesErrors) {
-        throw new Error('Unable to fetch roles')
-    }
-
-
-    const { data: rolePerms, error: rolePermErrors } = await client
-        .from('role_permissions')
-        .select('role_id, permissions(name)')
-
-    if (rolePermErrors) {
-        throw new Error('Unable to fetch permissions')
-    }
-
-    const permissions = new Map<string, string[]>();
-    for (const perm of rolePerms) {
-        const existing = permissions.get(perm.role_id) ?? []
-        permissions.set(perm.role_id, [...existing, perm.permissions.name])
-    }
-
-    const rolePermsissions = new Map<string, string[]>()
-
-    for (const roles of roleData) {
-        rolePermsissions.set(roles.name, permissions.get(roles.id) ?? [])
-    }
-
-    return rolePermsissions;
-}
-
 
 export const loadRoles = async (): Promise<LoadRolesResults[]> => {
 
@@ -73,7 +38,7 @@ export const loadRoles = async (): Promise<LoadRolesResults[]> => {
 export const getUsersRoles = async (page: number, searchQuery: string | null): Promise<UserRolesResults> => {
 
     const limit = 20;
-    const offset = page * limit
+    const offset = (page - 1) * limit
     const client = supabaseClient(await extractJwt())
 
 
@@ -86,15 +51,22 @@ export const getUsersRoles = async (page: number, searchQuery: string | null): P
         .order('id')
         .range(offset, offset + limit + 1)
 
-    if (searchQuery){
+    if (searchQuery) {
         query = query.or(`first_name.eq.${searchQuery},last_name.eq.${searchQuery}`)
     }
 
 
     const { data: users, error: usersError } = await query
-    
-    if (!users || usersError) {
+
+    if (usersError) {
         throw new Error('Unable to retrieve user data')
+    }
+
+    if (!users){
+        return {
+            users: [],
+            has_more: false
+        }
     }
 
     const hasMore: boolean = users.length > limit
@@ -105,24 +77,26 @@ export const getUsersRoles = async (page: number, searchQuery: string | null): P
 
     const { data: userRoles, error: userRolesError } = await client
         .from('user_roles')
-        .select('user_id, role_id')
+        .select('user_id, role_id, roles(hierarchy_level)')
         .in('user_id', userIds)
 
-    if (userRolesError) {
+    if (userRolesError || !userRoles) {
         throw new Error('Unable to fetch user roles')
     }
 
 
-    const userRoleToUser = new Map<string, string>()
+    const userRoleToUser = new Map<string, { roleId: string, hierarchy_level: number }>()
     for (const user of userRoles) {
-        userRoleToUser.set(user.user_id, user.role_id)
+        userRoleToUser.set(user.user_id, { roleId: user.role_id, hierarchy_level: user.roles.hierarchy_level })
     }
 
     const newUsers = data.map((u) => ({
         id: u.id,
         first_name: u.first_name,
         last_name: u.last_name,
-        role_id: userRoleToUser.get(u.id) ?? null,
+        role_id: userRoleToUser.get(u.id)?.roleId!,
+        hierarchy_level: userRoleToUser.get(u.id)?.hierarchy_level!
+
     }))
 
     return {

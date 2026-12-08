@@ -15,9 +15,10 @@ const page = async ({ searchParams }: PermissionProps) => {
 
     const { page, searchQuery } = await searchParams
 
+
     // Runtime check of searchParams
     const data = SearchParamsSchema.safeParse({ page, searchQuery })
-    if (!data.success){
+    if (!data.success) {
         redirect('/home')
     }
 
@@ -27,6 +28,15 @@ const page = async ({ searchParams }: PermissionProps) => {
         permission_name: 'permissions.manage'
     })
 
+    const { data: currentUserHierarchy, error: userError } = await client
+        .from('user_roles')
+        .select('roles(hierarchy_level)')
+        .single()
+
+    if (!currentUserHierarchy || userError){
+        redirect('/home')
+    }
+
     if (!permissionCheck || permissionError) {
         redirect('/home')
     }
@@ -34,14 +44,14 @@ const page = async ({ searchParams }: PermissionProps) => {
     let users: UserRolesResults
     let roles: LoadRolesResults[]
     try {
-        [users, roles] = await Promise.all([getUsersRoles(page ?? 1, searchQuery ?? null), loadRoles()])
+        [users, roles] = await Promise.all([getUsersRoles(data.data.page, data.data.searchQuery ?? null), loadRoles()])
     } catch {
         redirect('/home')
     }
 
     return (
         <Suspense key={page} fallback={<Skeleton />}>
-            <PermissionsHome users={users} roles={roles} page={page} />
+            <PermissionsHome users={users} roles={roles} page={data.data.page} searchQuery={data.data.searchQuery} currentUserLevel={currentUserHierarchy.roles.hierarchy_level}/>
         </Suspense>
     )
 }

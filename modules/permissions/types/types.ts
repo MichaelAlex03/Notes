@@ -16,6 +16,7 @@ export interface UserRole {
     first_name: string;
     last_name: string;
     role_id: string | null;
+    hierarchy_level: number
 }
 
 
@@ -31,7 +32,19 @@ export interface Changes {
 
 
 export const SearchParamsSchema = z.object({
-    page: z.number().optional(),
+    page: z.string().optional().transform((val, ctx) => {
+        const trimmed = val?.trim();
+        const parsed = Number(trimmed);
+
+        // Any non valid numbers set page to one
+        if (!Number.isFinite(parsed)) {
+            return 1;
+        }
+
+        return parsed;
+    }),
     searchQuery: z.string().optional()
 })
+
+
 
