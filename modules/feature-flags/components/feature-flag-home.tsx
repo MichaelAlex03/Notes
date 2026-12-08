@@ -30,8 +30,6 @@ interface FeatureFlagHomeProps {
 type Errors =
   'Unable to update global access'
   | 'Unable to update users flag'
-  | 'Unable to add feature flag'
-  | 'Flag already exists'
 
 const AVATAR_COLORS = ['#8B5E3C', '#4A7C6F', '#6B5E8B', '#8B4A4A', '#4A6B8B', '#6B8B4A', '#8B6B4A', '#4A8B6B']
 
@@ -54,8 +52,6 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
   const [currentPage, setCurrentPage] = useState<Number>(page ?? 1)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [flagSearch, setFlagSearch] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [newFlagName, setNewFlagName] = useState('')
   const [isSelecting, setIsSelecting] = useState<boolean>(false)
   const [isLoadingUsers, setIsLoadingUsers] = useState<boolean>(false)
   const [isGlobalToggling, setIsGlobalToggling] = useState<boolean>(false)
@@ -247,18 +243,11 @@ const FeatureFlagHome = ({ featureFlags, users, moreData, page, currentFlagId, s
               )}
             </div>
           )}
-
-          <button
-            onClick={() => setModalOpen(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: '#8B5E3C', border: 'none', borderRadius: 8, color: '#fff', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit' }}
-          >
-            <span style={{ fontSize: 16, lineHeight: 1, marginTop: -1 }}>+</span> Add Feature Flag
-          </button>
         </div>
       </div>
 
-      {/* Error banner — toggle/action errors only; modal errors are shown inline */}
-      {(error === 'Unable to update global access' || error === 'Unable to update users flag') && (
+      {/* Error banner */}
+      {error && (
         <div style={{ margin: '12px 24px 0', padding: '10px 14px', background: 'rgba(192,57,43,0.07)', border: '1px solid rgba(192,57,43,0.2)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <span style={{ fontSize: 12.5, color: '#C0392B', fontWeight: 500 }}>{error}</span>
           <button onClick={() => setError('' as Errors)} style={{ background: 'none', border: 'none', color: '#C0392B', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '0 2px', fontFamily: 'inherit' }}>×</button>

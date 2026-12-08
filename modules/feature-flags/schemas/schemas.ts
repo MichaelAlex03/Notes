@@ -1,5 +1,3 @@
-import { z } from "zod/v4"
-
 export interface FeatureFlagResults {
     id: string;
     name: string;
@@ -22,14 +20,4 @@ export interface FetchUserProps {
     page: number;
     flagId: string;
     searchQuery: string
-}
-
-export const AddFeatureFlagSchema = z.object({
-    flagName: z.string()
-})
-
-export interface AddFeatureFlagResults {
-    success: boolean;
-    flagId: string
-    error: string
 }
