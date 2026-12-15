@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { fetchUserPermissions } from "@/modules/shared/server/permissions.loader";
+import { fetchUserPermissions } from "@/app/modules/shared/server/permissions.loader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

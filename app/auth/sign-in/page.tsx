@@ -1,5 +1,5 @@
 import React from 'react'
-import { SignInPage } from '@/modules/authentication'
+import { SignInPage } from '@/app/modules/authentication'
 
 const SignIn = () => {
   return (

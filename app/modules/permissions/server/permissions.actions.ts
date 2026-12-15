@@ -3,7 +3,7 @@
 import { supabaseClient } from "@/supabase/client";
 import { Changes } from "../types/types";
 import { Json } from "@/supabase/database.types";
-import { customSACaller } from "@/modules/authentication";
+import { customSACaller } from "@/app/modules/authentication";
 
 export const updateUsersRole = async (users: Changes[]) => {
 

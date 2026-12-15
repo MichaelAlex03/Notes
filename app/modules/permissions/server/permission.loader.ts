@@ -1,6 +1,6 @@
 'use server'
 
-import { extractJwt } from "@/modules/shared/extract-jwt"
+import { extractJwt } from "../../shared/extract-jwt"
 import { supabaseClient } from "@/supabase/client"
 import { LoadRolesResults, UserRolesResults } from "../types/types"
 import { supabaseAdmin } from "@/supabase/adminClient"

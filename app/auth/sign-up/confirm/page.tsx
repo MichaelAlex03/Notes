@@ -1,5 +1,5 @@
 import React from 'react'
-import { ConfirmPage } from '@/modules/authentication'
+import { ConfirmPage } from '@/app/modules/authentication'
 
 const ConfirmSignUp = () => {
   return (

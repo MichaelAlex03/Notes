@@ -1,9 +1,9 @@
 
 import { redirect } from 'next/navigation'
-import { FeatureFlagHome, getFeatureFlags, getUsers, UserResults } from '@/modules/feature-flags'
+import { FeatureFlagHome, getFeatureFlags, getUsers, UserResults } from '@/app/modules/feature-flags'
 import { supabaseClient } from '@/supabase/client';
-import { extractJwt } from '@/modules/shared/extract-jwt';
-import { FeatureFlagResults } from '@/modules/feature-flags/schemas/schemas';
+import { extractJwt } from '@/app/modules/shared/extract-jwt';
+import { FeatureFlagResults } from '@/app/modules/feature-flags/schemas/schemas';
 
 interface FeatureFlagsProps {
     searchParams: Promise<{ page: string | undefined, flagId: string | undefined, searchQuery: string | undefined }>;

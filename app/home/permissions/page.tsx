@@ -1,9 +1,9 @@
 
-import { extractJwt } from '@/modules/shared/extract-jwt'
+import { extractJwt } from '@/app/modules/shared/extract-jwt'
 import { supabaseClient } from '@/supabase/client'
 import { redirect } from 'next/navigation'
-import { getUsersRoles, loadRoles, PermissionsHome } from '@/modules/permissions'
-import { LoadRolesResults, SearchParamsSchema, UserRolesResults } from '@/modules/permissions/types/types'
+import { getUsersRoles, loadRoles, PermissionsHome } from '@/app/modules/permissions'
+import { LoadRolesResults, SearchParamsSchema, UserRolesResults } from '@/app/modules/permissions/types/types'
 import { Suspense } from 'react'
 import { Skeleton } from '@mui/material'
 
@@ -33,7 +33,7 @@ const page = async ({ searchParams }: PermissionProps) => {
         .select('roles(hierarchy_level)')
         .single()
 
-    if (!currentUserHierarchy || userError){
+    if (!currentUserHierarchy || userError) {
         redirect('/home')
     }
 
@@ -51,7 +51,7 @@ const page = async ({ searchParams }: PermissionProps) => {
 
     return (
         <Suspense key={page} fallback={<Skeleton />}>
-            <PermissionsHome users={users} roles={roles} page={data.data.page} searchQuery={data.data.searchQuery} currentUserLevel={currentUserHierarchy.roles.hierarchy_level}/>
+            <PermissionsHome users={users} roles={roles} page={data.data.page} searchQuery={data.data.searchQuery} currentUserLevel={currentUserHierarchy.roles.hierarchy_level} />
         </Suspense>
     )
 }

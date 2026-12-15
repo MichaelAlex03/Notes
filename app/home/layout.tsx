@@ -1,5 +1,5 @@
-import { fetchUserPermissions } from '@/modules/shared/server/permissions.loader'
-import Sidebar from '@/modules/shared/components/sidebar'
+import { fetchUserPermissions } from '@/app/modules/shared/server/permissions.loader'
+import Sidebar from '@/app/modules/shared/components/sidebar'
 
 export default async function HomeLayout({ children }: { children: React.ReactNode }) {
     const permissions = await fetchUserPermissions()

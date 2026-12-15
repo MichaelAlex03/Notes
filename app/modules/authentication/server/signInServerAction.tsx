@@ -120,6 +120,7 @@ export const signIn = async (data: SignIn) => {
 		maxAge: 60 * 60,
 	});
 
+	authLogger.info('User signed in')
 
 	return {
 		success: true,

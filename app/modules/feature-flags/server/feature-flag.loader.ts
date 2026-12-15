@@ -1,5 +1,5 @@
 import { supabaseClient } from "@/supabase/client"
-import { extractJwt } from "@/modules/shared/extract-jwt";
+import { extractJwt } from "@/app/modules/shared/extract-jwt";
 import { FeatureFlagResults, FetchUserProps, UserResults } from "../schemas/schemas";
 
 

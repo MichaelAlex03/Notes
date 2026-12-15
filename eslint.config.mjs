@@ -19,16 +19,16 @@ const eslintConfig = defineConfig([
         patterns: [
           {
             group: [
-              '@/modules/*/lib/*',
-              '@/modules/*/lib',
-              '@/modules/*/components/*',
-              '@/modules/*/components',
-              '@/modules/*/server-actions/*',
-              '@/modules/*/server-actions',
-              '@/modules/*/types/*',
-              '@/modules/*/types',
+              '@/app/modules/*/lib/*',
+              '@/app/modules/*/lib',
+              '@/app/modules/*/components/*',
+              '@/app/modules/*/components',
+              '@/app/modules/*/server-actions/*',
+              '@/app/modules/*/server-actions',
+              '@/app/modules/*/types/*',
+              '@/app/modules/*/types',
             ],
-            message: 'Import from the module public contract instead: @/modules/<name>',
+            message: 'Import from the module public contract instead: @/app/modules/<name>',
           }
         ]
       }]
